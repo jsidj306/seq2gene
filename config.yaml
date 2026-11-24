@@ -1,0 +1,11 @@
+qc:
+  min_length: 50
+  allowed_bases: "ATGCN"
+
+blast:
+  min_identity: 80.0
+  min_coverage: 70.0
+  max_evalue: 1e-5
+
+annotation:
+  species: "human"

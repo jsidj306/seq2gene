@@ -1,0 +1,20 @@
+# Python 缓存与编译文件
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# 虚拟环境 (如果你把环境建在了项目里)
+venv/
+env/
+.conda/
+
+# 测试输出与结果文件 (不要上传动态生成的结果)
+results/
+temp_blast.tsv
+*.log
+
+# 编辑器配置
+.vscode/
+.idea/
+*.swp
