@@ -50,6 +50,21 @@ Arguments:
 Three files are written to the output directory: `clean.fasta` (sequences that passed QC),
 `temp_blast.tsv` (alignment output), and `evidence_table.tsv` (the final annotated table).
 
+> **v0.1.0 runs in mock mode.** The main pipeline currently uses a built-in mock BLAST table
+> rather than calling `blastn` / the Ensembl API, and prints a `[PROTOTYPE MOCK MODE]` banner to
+> make this explicit. The mock Ensembl IDs look like `MOCK_ENSG000001`, so the expected output
+> starts:
+>
+> ```text
+> Query_ID        Status   Reason      Gene_Symbol  Ensembl_ID      Coordinates                  Identity%  Coverage%  Evidence_Level
+> seq_01_tp53     MATCHED  Hit found   TP53         MOCK_ENSG000001  Chr17:7668402-7687550(-)     99.5       100.0      Confident_Ortholog
+> seq_02_egfr_domain NO_HIT No match above threshold  NA   NA  NA  NA  NA  Unmapped
+> seq_03_too_short QC_FAIL 长度过短 (37 < 50)  NA      NA      NA      NA      NA      Rejected
+> ```
+>
+> The real `blastn` / Ensembl paths are implemented in `align.py` / `annotate.py` but not yet
+> wired into `run_pipeline` — see [technical_report.md](technical_report.md) Section 7.
+
 ## How it works
 
 **QC** (`seq2gene/qc.py`) — parses each FASTA record and rejects sequences that are shorter

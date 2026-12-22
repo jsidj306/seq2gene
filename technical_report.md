@@ -192,7 +192,7 @@ python -m seq2gene -i data/candidate_sequences.fasta -c config.yaml -o results
 结合代码与实际输出，当前版本存在以下问题，按优先级列出：
 
 1. **主流程仍走 Mock 数据，未接入真实比对与在线注释。**
-   `pipeline.py:42` 硬编码写入了 `temp_blast.tsv` 的模拟数据；`run_blast` 和 `run_annotation` 已实现但未被 `run_pipeline` 调用。当前输出（含 `MOCK_ENSG000001`、`Chr17` 坐标）是演示性质的结果，并非真实生物学结论。
+   `pipeline.py` 硬编码写入了 `temp_blast.tsv` 的模拟数据（运行时打印 `[PROTOTYPE MOCK MODE]` 提示）；`run_blast` 和 `run_annotation` 已实现但未被 `run_pipeline` 调用。当前输出（含 `MOCK_ENSG000001`、`Chr17` 坐标）是演示性质的结果，并非真实生物学结论。
 
 2. **证据等级后两个分支在当前阈值下不可达。**
    `assess_evidence_status` 中的 `Partial_Domain_Match`（要求 `qcov < 60`）与 `Ambiguous_Low_Quality`（要求 `pident < 80`）两个分支，在 BLAST 过滤已强制 `qcov ≥ 70`、`pident ≥ 80` 的前提下永远无法命中。建议让证据评估函数独立于 BLAST 阈值工作，或在更上游（过滤前）做分级。
@@ -201,7 +201,7 @@ python -m seq2gene -i data/candidate_sequences.fasta -c config.yaml -o results
    `seq_06_unknown_gene` 命中了不存在的 `UNKNOWN_GENE_XYZ`，却因 Fallback 机制返回了 TP53 的坐标（`MOCK_ENSG000001`），最终仍被标记为 `Confident_Ortholog`。这会造成**高置信度的错误注释**。建议将「注释来源是否为 Fallback」纳入证据评估，例如命中失败时降级为 `Ambiguous_Low_Quality` 或单独标记 `NO_ANNOTATION`。
 
 4. **配置中的 `species` 未生效。**
-   `config.yaml` 写的是 `species: human`，但 `pipeline.py:103` 调用 `fetch_ensembl_annotation(hit_id)` 时未传物种参数，实际使用了函数默认值 `homo_sapiens`；且 `human` 也不是 Ensembl API 的合法物种名。建议统一为 `homo_sapiens` 并真正透传配置值。
+   `config.yaml` 写的是 `species: human`，但 `pipeline.py` 调用 `fetch_ensembl_annotation(hit_id)` 时未传物种参数，实际使用了函数默认值 `homo_sapiens`；且 `human` 也不是 Ensembl API 的合法物种名。建议统一为 `homo_sapiens` 并真正透传配置值。
 
 5. **测试与依赖声明有待加强。**
    `tests/test_pipeline.py` 仅覆盖 QC 的 smoke test，尚未覆盖比对解析与证据分级；`requirements.txt` 已补充依赖（`biopython`、`pandas`、`pyyaml`、`requests`），但缺少 `pyproject.toml`，不利于打包发布与 CI 集成。

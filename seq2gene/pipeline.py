@@ -37,7 +37,14 @@ def run_pipeline(input_fasta, config_file="config.yaml", output_dir="results"):
     # 2. 执行同源性序列比对与解析
     # ==========================================
     print("[2/4] 执行同源性序列比对...")
-    
+
+    # 主流程当前使用内置 Mock BLAST 表（未调用真实 blastn / 在线注释），明确提示以免误读。
+    print("=" * 62)
+    print("[PROTOTYPE MOCK MODE] 当前使用内置 Mock BLAST 数据，非真实比对结果。")
+    print("  - 真实 blastn 与 Ensembl 在线注释已在 align.py / annotate.py 实现，")
+    print("    但 run_pipeline 暂未接入；本输出（含 MOCK_ENSG* 标识）仅用于演示。")
+    print("=" * 62)
+
     # 【Mock 数据】模拟真实 BLAST 输出的 Tabular 格式 (12列)
     blast_mock_out = os.path.join(output_dir, "temp_blast.tsv")
     with open(blast_mock_out, "w") as f:
